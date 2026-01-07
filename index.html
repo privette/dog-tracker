@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🐕 Dog Health Tracker</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 16px;
+    }
+    
+    .container {
+      max-width: 500px;
+      margin: 0 auto;
+    }
+    
+    header {
+      text-align: center;
+      color: white;
+      margin-bottom: 20px;
+    }
+    
+    header h1 {
+      font-size: 1.8rem;
+      margin-bottom: 4px;
+    }
+    
+    header p {
+      opacity: 0.9;
+      font-size: 0.9rem;
+    }
+    
+    .sync-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255,255,255,0.2);
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      margin-top: 8px;
+    }
+    
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #4ade80;
+    }
+    
+    .sync-dot.offline {
+      background: #f87171;
+    }
+    
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    
+    .tab {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: rgba(255,255,255,0.2);
+      color: white;
+    }
+    
+    .tab.active {
+      background: white;
+      color: #764ba2;
+    }
+    
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    }
+    
+    .card h2 {
+      font-size: 1.1rem;
+      color: #333;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .med-group {
+      margin-bottom: 20px;
+    }
+    
+    .med-group-header {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #666;
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 2px solid #eee;
+    }
+    
+    .med-item {
+      display: flex;
+      align-items: center;
+      padding: 12px;
+      margin-bottom: 8px;
+      background: #f8f9fa;
+      border-radius: 10px;
+      transition: all 0.2s;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    
+    .med-item.given {
+      background: #d4edda;
+    }
+    
+    .med-item input[type="checkbox"] {
+      width: 24px;
+      height: 24px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    
+    .med-info {
+      flex: 1;
+      min-width: 120px;
+    }
+    
+    .med-name {
+      font-weight: 600;
+      color: #333;
+    }
+    
+    .med-dose {
+      font-size: 0.85rem;
+      color: #666;
+    }
+    
+    .med-given-by {
+      font-size: 0.75rem;
+      color: #28a745;
+      margin-top: 2px;
+    }
+    
+    .meal-toggle {
+      display: flex;
+      gap: 6px;
+    }
+    
+    .meal-btn {
+      padding: 6px 12px;
+      border: 2px solid #ddd;
+      border-radius: 20px;
+      background: white;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .meal-btn.active {
+      border-color: #764ba2;
+      background: #764ba2;
+      color: white;
+    }
+    
+    /* Bathroom Tracking */
+    .bathroom-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    
+    .bathroom-btn {
+      padding: 20px;
+      border: 3px solid #e0e0e0;
+      border-radius: 16px;
+      background: white;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .bathroom-btn:active {
+      transform: scale(0.95);
+    }
+    
+    .bathroom-btn.pee {
+      border-color: #ffc107;
+      background: #fff9e6;
+    }
+    
+    .bathroom-btn.poo {
+      border-color: #8b4513;
+      background: #fdf5e6;
+    }
+    
+    .bathroom-btn .emoji {
+      font-size: 2rem;
+    }
+    
+    .bathroom-btn .label {
+      font-weight: 600;
+      color: #333;
+    }
+    
+    .quality-select {
+      width: 100%;
+      padding: 10px;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      margin-top: 8px;
+    }
+    
+    /* Log entries */
+    .log-entry {
+      display: flex;
+      align-items: center;
+      padding: 12px;
+      background: #f8f9fa;
+      border-radius: 10px;
+      margin-bottom: 8px;
+    }
+    
+    .log-entry .emoji {
+      font-size: 1.5rem;
+      margin-right: 12px;
+    }
+    
+    .log-entry .details {
+      flex: 1;
+    }
+    
+    .log-entry .time {
+      font-weight: 600;
+      color: #333;
+    }
+    
+    .log-entry .note {
+      font-size: 0.85rem;
+      color: #666;
+    }
+    
+    .log-entry .logged-by {
+      font-size: 0.75rem;
+      color: #999;
+    }
+    
+    .log-entry .delete {
+      padding: 6px 10px;
+      border: none;
+      background: #ffebee;
+      color: #c62828;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.8rem;
+    }
+    
+    /* History */
+    .date-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    
+    .date-nav button {
+      padding: 8px 16px;
+      border: none;
+      background: #764ba2;
+      color: white;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    
+    .date-nav button:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+    
+    .date-nav .current-date {
+      font-weight: 600;
+      color: #333;
+    }
+    
+    .summary-stat {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid #eee;
+    }
+    
+    .summary-stat:last-child {
+      border-bottom: none;
+    }
+    
+    .summary-stat .label {
+      color: #666;
+    }
+    
+    .summary-stat .value {
+      font-weight: 600;
+      color: #333;
+    }
+    
+    .hidden {
+      display: none;
+    }
+    
+    .notes-input {
+      width: 100%;
+      padding: 10px;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      margin-top: 12px;
+      resize: none;
+    }
+    
+    .save-note-btn {
+      margin-top: 8px;
+      padding: 10px 20px;
+      border: none;
+      background: #764ba2;
+      color: white;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      width: 100%;
+    }
+    
+    .next-dose {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      text-align: center;
+      padding: 16px;
+    }
+    
+    .next-dose h3 {
+      font-size: 0.9rem;
+      opacity: 0.9;
+      margin-bottom: 4px;
+    }
+    
+    .next-dose .time {
+      font-size: 1.4rem;
+      font-weight: 700;
+    }
+    
+    .next-dose .drugs {
+      font-size: 0.85rem;
+      opacity: 0.9;
+      margin-top: 4px;
+    }
+    
+    .export-btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      background: #28a745;
+      color: white;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 12px;
+    }
+    
+    /* User Setup Modal */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 20px;
+    }
+    
+    .modal {
+      background: white;
+      border-radius: 20px;
+      padding: 30px;
+      max-width: 400px;
+      width: 100%;
+      text-align: center;
+    }
+    
+    .modal h2 {
+      margin-bottom: 10px;
+      color: #333;
+    }
+    
+    .modal p {
+      color: #666;
+      margin-bottom: 20px;
+      font-size: 0.95rem;
+    }
+    
+    .modal input {
+      width: 100%;
+      padding: 14px;
+      border: 2px solid #ddd;
+      border-radius: 10px;
+      font-size: 1rem;
+      margin-bottom: 16px;
+    }
+    
+    .modal button {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    
+    .user-badge {
+      background: rgba(255,255,255,0.2);
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      margin-left: 8px;
+    }
+    
+    .loading {
+      text-align: center;
+      padding: 40px;
+      color: #666;
+    }
+    
+    .activity-log {
+      max-height: 300px;
+      overflow-y: auto;
+    }
+  </style>
+</head>
+<body>
+  <!-- User Setup Modal -->
+  <div class="modal-overlay" id="userModal">
+    <div class="modal">
+      <h2>👋 Welcome!</h2>
+      <p>Enter your name so others know who gave meds or logged bathroom breaks.</p>
+      <input type="text" id="userNameInput" placeholder="Your name (e.g., Keith)" maxlength="20">
+      <button onclick="saveUserName()">Start Tracking</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <header>
+      <h1>🐕 Dog Health Tracker <span class="user-badge" id="userBadge"></span></h1>
+      <p id="currentDate"></p>
+      <div class="sync-status">
+        <span class="sync-dot" id="syncDot"></span>
+        <span id="syncText">Synced</span>
+      </div>
+    </header>
+    
+    <div class="tabs">
+      <button class="tab active" onclick="showTab('meds')">💊 Meds</button>
+      <button class="tab" onclick="showTab('bathroom')">🚽 Bathroom</button>
+      <button class="tab" onclick="showTab('history')">📊 History</button>
+    </div>
+    
+    <!-- MEDICATIONS TAB -->
+    <div id="meds-tab">
+      <div class="card next-dose">
+        <h3>Next Dose</h3>
+        <div class="time" id="nextDoseTime">--:--</div>
+        <div class="drugs" id="nextDoseDrugs"></div>
+      </div>
+      
+      <div class="card">
+        <h2>💊 Today's Medications</h2>
+        <div id="medsList"><div class="loading">Loading...</div></div>
+      </div>
+      
+      <div class="card">
+        <h2>📝 Daily Notes</h2>
+        <textarea class="notes-input" id="dailyNotes" rows="3" placeholder="Any observations about appetite, energy, behavior..."></textarea>
+        <button class="save-note-btn" onclick="saveDailyNote()">Save Note</button>
+      </div>
+    </div>
+    
+    <!-- BATHROOM TAB -->
+    <div id="bathroom-tab" class="hidden">
+      <div class="card">
+        <h2>🚽 Log Bathroom Break</h2>
+        <div class="bathroom-grid">
+          <button class="bathroom-btn pee" onclick="logBathroom('pee')">
+            <span class="emoji">💧</span>
+            <span class="label">Pee</span>
+          </button>
+          <button class="bathroom-btn poo" onclick="logBathroom('poo')">
+            <span class="emoji">💩</span>
+            <span class="label">Poop</span>
+          </button>
+        </div>
+        <select class="quality-select" id="poopQuality">
+          <option value="">Poop quality (optional)</option>
+          <option value="normal">Normal / Solid</option>
+          <option value="soft">Soft</option>
+          <option value="loose">Loose / Runny</option>
+          <option value="hard">Hard / Dry</option>
+          <option value="mucus">Has Mucus</option>
+          <option value="blood">Has Blood ⚠️</option>
+        </select>
+      </div>
+      
+      <div class="card">
+        <h2>📋 Today's Bathroom Log</h2>
+        <div id="bathroomLog" class="activity-log"><div class="loading">Loading...</div></div>
+      </div>
+    </div>
+    
+    <!-- HISTORY TAB -->
+    <div id="history-tab" class="hidden">
+      <div class="card">
+        <div class="date-nav">
+          <button onclick="changeHistoryDate(-1)">← Prev</button>
+          <span class="current-date" id="historyDate"></span>
+          <button onclick="changeHistoryDate(1)" id="nextDayBtn">Next →</button>
+        </div>
+        
+        <h2>📊 Daily Summary</h2>
+        <div id="historySummary"><div class="loading">Loading...</div></div>
+      </div>
+      
+      <div class="card">
+        <h2>📤 Export Data</h2>
+        <p style="color:#666; font-size:0.9rem; margin-bottom:12px;">Download all tracking data as CSV for your vet or records.</p>
+        <button class="export-btn" onclick="exportData()">Download CSV</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+  
+  <script>
+    // ========== FIREBASE CONFIG ==========
+    // TODO: Replace with your Firebase config from Firebase Console
+    const firebaseConfig = {
+      apiKey: "AIzaSyCRxFSsvzhmV8QcEtz8D_1ms5ff8wY1o_Q",
+      authDomain: "cooper-journey.firebaseapp.com",
+      projectId: "cooper-journey",
+      storageBucket: "cooper-journey.firebasestorage.app",
+      messagingSenderId: "517822729682",
+      appId: "1:517822729682:web:5773b9f6b2f9dfa5260c0b"
+    };
+    
+    // Initialize Firebase
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+    
+    // Enable offline persistence
+    db.enablePersistence().catch((err) => {
+      console.log('Persistence error:', err);
+    });
+    
+    // ========== CONFIGURATION ==========
+    const MEDICATIONS = {
+      '8hr': [
+        { id: 'gabapentin', name: 'Gabapentin', dose: '1/2 tablet' },
+        { id: 'trazodone', name: 'Trazodone', dose: '1.5 tablets' },
+        { id: 'diazepam', name: 'Diazepam', dose: '1 tablet' }
+      ],
+      '12hr': [
+        { id: 'carprofen', name: 'Carprofen', dose: '1/2 tablet' },
+        { id: 'thyrotabs', name: 'Thyro-Tabs', dose: '1 tablet' }
+      ]
+    };
+    
+    const SCHEDULE = [
+      { id: 'dose_0200', time: '02:00', label: '2:00 AM', drugs: '8hr' },
+      { id: 'dose_0600', time: '06:00', label: '6:00 AM', drugs: '12hr' },
+      { id: 'dose_1000', time: '10:00', label: '10:00 AM', drugs: '8hr' },
+      { id: 'dose_1800', time: '18:00', label: '6:00 PM', drugs: 'both' }
+    ];
+    
+    // ========== STATE ==========
+    let currentTab = 'meds';
+    let historyDateOffset = 0;
+    let currentUser = localStorage.getItem('dogtracker_user') || '';
+    let todayData = { meds: {}, bathroom: [], notes: '' };
+    let unsubscribeMeds = null;
+    let unsubscribeBathroom = null;
+    
+    // ========== DATE HELPERS ==========
+    function getDateKey(offset = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + offset);
+      return d.toISOString().split('T')[0];
+    }
+    
+    function getTodayDocRef() {
+      return db.collection('days').doc(getDateKey());
+    }
+    
+    // ========== USER SETUP ==========
+    function checkUser() {
+      if (currentUser) {
+        document.getElementById('userModal').classList.add('hidden');
+        document.getElementById('userBadge').textContent = currentUser;
+        initApp();
+      } else {
+        document.getElementById('userModal').classList.remove('hidden');
+      }
+    }
+    
+    function saveUserName() {
+      const name = document.getElementById('userNameInput').value.trim();
+      if (name) {
+        currentUser = name;
+        localStorage.setItem('dogtracker_user', name);
+        document.getElementById('userModal').classList.add('hidden');
+        document.getElementById('userBadge').textContent = name;
+        initApp();
+      }
+    }
+    
+    // ========== SYNC STATUS ==========
+    function updateSyncStatus(online) {
+      const dot = document.getElementById('syncDot');
+      const text = document.getElementById('syncText');
+      if (online) {
+        dot.classList.remove('offline');
+        text.textContent = 'Synced';
+      } else {
+        dot.classList.add('offline');
+        text.textContent = 'Offline';
+      }
+    }
+    
+    // ========== TABS ==========
+    function showTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelector(`.tab[onclick="showTab('${tab}')"]`).classList.add('active');
+      
+      document.getElementById('meds-tab').classList.toggle('hidden', tab !== 'meds');
+      document.getElementById('bathroom-tab').classList.toggle('hidden', tab !== 'bathroom');
+      document.getElementById('history-tab').classList.toggle('hidden', tab !== 'history');
+      
+      if (tab === 'history') {
+        historyDateOffset = 0;
+        loadHistoryData();
+      }
+    }
+    
+    // ========== MEDICATIONS ==========
+    function subscribeToMeds() {
+      if (unsubscribeMeds) unsubscribeMeds();
+      
+      unsubscribeMeds = getTodayDocRef().onSnapshot((doc) => {
+        if (doc.exists) {
+          const data = doc.data();
+          todayData.meds = data.meds || {};
+          todayData.notes = data.notes || '';
+          document.getElementById('dailyNotes').value = todayData.notes;
+        } else {
+          todayData.meds = {};
+          todayData.notes = '';
+        }
+        renderMeds();
+        updateSyncStatus(true);
+      }, (error) => {
+        console.error('Meds sync error:', error);
+        updateSyncStatus(false);
+      });
+    }
+    
+    function renderMeds() {
+      const container = document.getElementById('medsList');
+      container.innerHTML = '';
+      
+      SCHEDULE.forEach((slot) => {
+        const group = document.createElement('div');
+        group.className = 'med-group';
+        
+        const header = document.createElement('div');
+        header.className = 'med-group-header';
+        header.textContent = `⏰ ${slot.label}`;
+        group.appendChild(header);
+        
+        const drugs = slot.drugs === 'both' 
+          ? [...MEDICATIONS['8hr'], ...MEDICATIONS['12hr']]
+          : MEDICATIONS[slot.drugs];
+        
+        drugs.forEach((drug) => {
+          const medKey = `${slot.id}_${drug.id}`;
+          const medData = todayData.meds[medKey] || { given: false, meal: '', givenBy: '' };
+          
+          const item = document.createElement('div');
+          item.className = `med-item ${medData.given ? 'given' : ''}`;
+          
+          let givenByHtml = '';
+          if (medData.given && medData.givenBy) {
+            const time = medData.givenAt ? new Date(medData.givenAt).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : '';
+            givenByHtml = `<div class="med-given-by">✓ ${medData.givenBy}${time ? ' at ' + time : ''}</div>`;
+          }
+          
+          item.innerHTML = `
+            <input type="checkbox" ${medData.given ? 'checked' : ''} 
+                   onchange="toggleMed('${medKey}', this.checked)">
+            <div class="med-info">
+              <div class="med-name">${drug.name}</div>
+              <div class="med-dose">${drug.dose}</div>
+              ${givenByHtml}
+            </div>
+            <div class="meal-toggle">
+              <button class="meal-btn ${medData.meal === 'M' ? 'active' : ''}" 
+                      onclick="setMeal('${medKey}', 'M')">Meal</button>
+              <button class="meal-btn ${medData.meal === 'S' ? 'active' : ''}" 
+                      onclick="setMeal('${medKey}', 'S')">Snack</button>
+            </div>
+          `;
+          group.appendChild(item);
+        });
+        
+        container.appendChild(group);
+      });
+      
+      updateNextDose();
+    }
+    
+    async function toggleMed(key, given) {
+      const medData = todayData.meds[key] || { given: false, meal: '', givenBy: '' };
+      medData.given = given;
+      medData.givenBy = given ? currentUser : '';
+      medData.givenAt = given ? new Date().toISOString() : null;
+      
+      todayData.meds[key] = medData;
+      
+      try {
+        await getTodayDocRef().set({ meds: todayData.meds }, { merge: true });
+      } catch (error) {
+        console.error('Error saving med:', error);
+      }
+    }
+    
+    async function setMeal(key, type) {
+      const medData = todayData.meds[key] || { given: false, meal: '', givenBy: '' };
+      medData.meal = medData.meal === type ? '' : type;
+      todayData.meds[key] = medData;
+      
+      try {
+        await getTodayDocRef().set({ meds: todayData.meds }, { merge: true });
+      } catch (error) {
+        console.error('Error saving meal:', error);
+      }
+    }
+    
+    function updateNextDose() {
+      const now = new Date();
+      const currentTime = now.getHours() * 60 + now.getMinutes();
+      
+      let nextSlot = null;
+      for (const slot of SCHEDULE) {
+        const [h, m] = slot.time.split(':').map(Number);
+        const slotMinutes = h * 60 + m;
+        if (slotMinutes > currentTime) {
+          nextSlot = slot;
+          break;
+        }
+      }
+      
+      if (!nextSlot) {
+        nextSlot = SCHEDULE[0];
+        document.getElementById('nextDoseTime').textContent = `Tomorrow ${nextSlot.label}`;
+      } else {
+        document.getElementById('nextDoseTime').textContent = nextSlot.label;
+      }
+      
+      const drugs = nextSlot.drugs === 'both' 
+        ? [...MEDICATIONS['8hr'], ...MEDICATIONS['12hr']]
+        : MEDICATIONS[nextSlot.drugs];
+      document.getElementById('nextDoseDrugs').textContent = drugs.map(d => d.name).join(', ');
+    }
+    
+    async function saveDailyNote() {
+      const notes = document.getElementById('dailyNotes').value;
+      try {
+        await getTodayDocRef().set({ notes: notes, notesBy: currentUser }, { merge: true });
+        alert('Note saved!');
+      } catch (error) {
+        console.error('Error saving note:', error);
+        alert('Error saving note. Check connection.');
+      }
+    }
+    
+    // ========== BATHROOM ==========
+    function subscribeToBathroom() {
+      if (unsubscribeBathroom) unsubscribeBathroom();
+      
+      unsubscribeBathroom = getTodayDocRef().collection('bathroom')
+        .orderBy('time', 'desc')
+        .onSnapshot((snapshot) => {
+          todayData.bathroom = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+          renderBathroomLog();
+          updateSyncStatus(true);
+        }, (error) => {
+          console.error('Bathroom sync error:', error);
+          updateSyncStatus(false);
+        });
+    }
+    
+    async function logBathroom(type) {
+      const entry = {
+        type,
+        time: new Date().toISOString(),
+        quality: type === 'poo' ? document.getElementById('poopQuality').value : '',
+        loggedBy: currentUser
+      };
+      
+      try {
+        await getTodayDocRef().collection('bathroom').add(entry);
+        document.getElementById('poopQuality').value = '';
+      } catch (error) {
+        console.error('Error logging bathroom:', error);
+        alert('Error saving. Check connection.');
+      }
+    }
+    
+    function renderBathroomLog() {
+      const container = document.getElementById('bathroomLog');
+      
+      if (todayData.bathroom.length === 0) {
+        container.innerHTML = '<p style="color:#999; text-align:center; padding: 20px;">No bathroom breaks logged yet today.</p>';
+        return;
+      }
+      
+      container.innerHTML = todayData.bathroom.map((entry) => {
+        const time = new Date(entry.time).toLocaleTimeString('en-US', { 
+          hour: 'numeric', 
+          minute: '2-digit' 
+        });
+        const emoji = entry.type === 'pee' ? '💧' : '💩';
+        const note = entry.quality ? ` - ${entry.quality}` : '';
+        
+        return `
+          <div class="log-entry">
+            <span class="emoji">${emoji}</span>
+            <div class="details">
+              <div class="time">${time}</div>
+              <div class="note">${entry.type === 'pee' ? 'Pee' : 'Poop'}${note}</div>
+              <div class="logged-by">by ${entry.loggedBy || 'Unknown'}</div>
+            </div>
+            <button class="delete" onclick="deleteBathroomEntry('${entry.id}')">Delete</button>
+          </div>
+        `;
+      }).join('');
+    }
+    
+    async function deleteBathroomEntry(id) {
+      if (confirm('Delete this entry?')) {
+        try {
+          await getTodayDocRef().collection('bathroom').doc(id).delete();
+        } catch (error) {
+          console.error('Error deleting:', error);
+        }
+      }
+    }
+    
+    // ========== HISTORY ==========
+    function changeHistoryDate(delta) {
+      historyDateOffset += delta;
+      if (historyDateOffset > 0) historyDateOffset = 0;
+      document.getElementById('nextDayBtn').disabled = historyDateOffset >= 0;
+      loadHistoryData();
+    }
+    
+    async function loadHistoryData() {
+      const dateKey = getDateKey(historyDateOffset);
+      const docRef = db.collection('days').doc(dateKey);
+      
+      const date = new Date(dateKey);
+      document.getElementById('historyDate').textContent = date.toLocaleDateString('en-US', {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric'
+      });
+      
+      document.getElementById('historySummary').innerHTML = '<div class="loading">Loading...</div>';
+      
+      try {
+        const doc = await docRef.get();
+        const bathroomSnap = await docRef.collection('bathroom').get();
+        
+        const data = doc.exists ? doc.data() : { meds: {}, notes: '' };
+        const bathroom = bathroomSnap.docs.map(d => d.data());
+        
+        // Count meds given
+        let medsGiven = 0;
+        let medsTotal = 0;
+        SCHEDULE.forEach((slot) => {
+          const drugs = slot.drugs === 'both' 
+            ? [...MEDICATIONS['8hr'], ...MEDICATIONS['12hr']]
+            : MEDICATIONS[slot.drugs];
+          drugs.forEach((drug) => {
+            medsTotal++;
+            const medKey = `${slot.id}_${drug.id}`;
+            if (data.meds && data.meds[medKey]?.given) medsGiven++;
+          });
+        });
+        
+        const peeCount = bathroom.filter(b => b.type === 'pee').length;
+        const pooCount = bathroom.filter(b => b.type === 'poo').length;
+        
+        document.getElementById('historySummary').innerHTML = `
+          <div class="summary-stat">
+            <span class="label">💊 Medications</span>
+            <span class="value">${medsGiven} / ${medsTotal} given</span>
+          </div>
+          <div class="summary-stat">
+            <span class="label">💧 Pee breaks</span>
+            <span class="value">${peeCount}</span>
+          </div>
+          <div class="summary-stat">
+            <span class="label">💩 Poop breaks</span>
+            <span class="value">${pooCount}</span>
+          </div>
+          <div class="summary-stat">
+            <span class="label">📝 Notes</span>
+            <span class="value" style="max-width:200px; text-align:right;">${data.notes || '—'}</span>
+          </div>
+        `;
+      } catch (error) {
+        console.error('Error loading history:', error);
+        document.getElementById('historySummary').innerHTML = '<p style="color:#c62828;">Error loading data</p>';
+      }
+    }
+    
+    // ========== EXPORT ==========
+    async function exportData() {
+      let csv = 'Date,Time,Type,Detail,Meal,Quality,LoggedBy,Notes\n';
+      
+      try {
+        const daysSnap = await db.collection('days').orderBy(firebase.firestore.FieldPath.documentId()).get();
+        
+        for (const dayDoc of daysSnap.docs) {
+          const dateKey = dayDoc.id;
+          const data = dayDoc.data();
+          
+          // Export meds
+          SCHEDULE.forEach((slot) => {
+            const drugs = slot.drugs === 'both' 
+              ? [...MEDICATIONS['8hr'], ...MEDICATIONS['12hr']]
+              : MEDICATIONS[slot.drugs];
+            drugs.forEach((drug) => {
+              const medKey = `${slot.id}_${drug.id}`;
+              const medData = data.meds?.[medKey];
+              if (medData?.given) {
+                csv += `${dateKey},${slot.label},Medication,${drug.name} ${drug.dose},${medData.meal || ''},,${medData.givenBy || ''},\n`;
+              }
+            });
+          });
+          
+          // Export bathroom
+          const bathroomSnap = await dayDoc.ref.collection('bathroom').orderBy('time').get();
+          bathroomSnap.docs.forEach(doc => {
+            const entry = doc.data();
+            const time = new Date(entry.time).toLocaleTimeString('en-US', { 
+              hour: 'numeric', 
+              minute: '2-digit' 
+            });
+            csv += `${dateKey},${time},${entry.type === 'pee' ? 'Pee' : 'Poop'},,,${entry.quality || ''},${entry.loggedBy || ''},\n`;
+          });
+          
+          // Export notes
+          if (data.notes) {
+            csv += `${dateKey},,Note,,,,,\"${data.notes.replace(/"/g, '""')}\"\n`;
+          }
+        }
+        
+        const blob = new Blob([csv], { type: 'text/csv' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `dog_health_tracker_${getDateKey()}.csv`;
+        a.click();
+      } catch (error) {
+        console.error('Export error:', error);
+        alert('Error exporting data. Check connection.');
+      }
+    }
+    
+    // ========== INIT ==========
+    function initApp() {
+      document.getElementById('currentDate').textContent = new Date().toLocaleDateString('en-US', {
+        weekday: 'long',
+        month: 'long',
+        day: 'numeric',
+        year: 'numeric'
+      });
+      
+      subscribeToMeds();
+      subscribeToBathroom();
+      
+      // Update next dose every minute
+      setInterval(updateNextDose, 60000);
+    }
+    
+    // Start
+    checkUser();
+  </script>
+</body>
+</html>
